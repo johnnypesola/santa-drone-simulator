@@ -1,0 +1,144 @@
+#title,
+#paused,
+#end {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(18px, 5vw, 64px);
+  background: linear-gradient(#06090b00 25%, #06090bd9 75%);
+}
+#title {
+  justify-content: flex-start;
+  overflow: auto;
+  gap: 12px;
+}
+#title h1 {
+  margin-top: auto;
+  font-size: clamp(38px, min(7vw, 11vh), 80px);
+  max-width: none;
+}
+#title button {
+  flex: none;
+}
+@media (min-width: 1000px) {
+  #title dl {
+    grid-template-columns: auto 1fr auto 1fr;
+    gap: 2px 22px;
+    max-width: 1080px;
+  }
+  #title dd {
+    max-width: 34ch;
+  }
+}
+@media (max-width: 700px) {
+  #title {
+    font-size: 18px;
+  }
+  #title p {
+    font-size: 15px;
+  }
+}
+#paused {
+  justify-content: center;
+  align-items: center;
+  background: #06090bb0;
+}
+#title p,
+#end p {
+  font: 19px/1.55 var(--type);
+}
+#go,
+#resume,
+#again {
+  background: var(--red);
+  border-color: #a8705f;
+  color: #f0e6d8;
+  font-size: 30px;
+  padding: 4px 40px;
+}
+#go:disabled {
+  background: #4a5a66;
+  cursor: wait;
+}
+#map {
+  position: fixed;
+  inset: 0;
+  background: #06090bf2;
+  display: flex;
+  gap: clamp(14px, 3vw, 48px);
+  justify-content: center;
+  align-items: center;
+  padding: 14px;
+}
+#bigmap {
+  height: calc(100vh - 28px);
+  height: calc(100dvh - 28px);
+  aspect-ratio: 680/1465;
+  border: 2px solid var(--line);
+  cursor: crosshair;
+  flex: none;
+}
+#map aside {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  max-width: 17em;
+}
+#map h2 {
+  margin: 0;
+  font-size: 46px;
+  line-height: 0.9;
+  font-weight: 400;
+}
+@media (max-width: 700px) {
+  #map {
+    flex-direction: column;
+  }
+  #bigmap {
+    height: auto;
+    width: min(88vw, calc((100dvh - 190px) * 0.464));
+  }
+  #map aside {
+    gap: 6px;
+    max-width: none;
+  }
+  #map h2 {
+    display: none;
+  }
+}
+#secret {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: #06090bf0;
+  text-align: center;
+}
+#secret {
+  overflow: auto;
+  justify-content: safe center;
+}
+#secret {
+  gap: 9px;
+}
+#secret button {
+  min-width: min(320px, 90vw);
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: #d9b05c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

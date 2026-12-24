@@ -1,0 +1,116 @@
+:root {
+  color-scheme: dark;
+  --line: #56645e;
+  --ink: #cfd3c8;
+  --deep: #080c0e;
+  --red: #6e1a12;
+  --type: 'Special Elite', 'Courier New', monospace;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #05080a;
+  color: var(--ink);
+  font:
+    22px/1.25 VT323,
+    'Courier New',
+    monospace;
+}
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+  display: block;
+  filter: saturate(0.72) contrast(1.12);
+}
+#film,
+#blood {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#film {
+  background-image: var(--grain);
+  background-size: 320px;
+  image-rendering: pixelated;
+  opacity: 0.13;
+  mix-blend-mode: overlay;
+}
+#film::after {
+  content: '';
+}
+#shade {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, #0000 42%, #000000b8 100%);
+}
+#blood {
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 50%, #0000 38%, #5a0a06e0 105%);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(40px, 7.6vw, 88px);
+  line-height: 0.86;
+  font-weight: 400;
+  max-width: 9em;
+  font-family: var(--type);
+  letter-spacing: -0.03em;
+  text-shadow:
+    0 0 22px #7a1a10,
+    3px 3px 0 #3a0a06;
+}
+p {
+  margin: 0;
+  max-width: 52ch;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 18px;
+  margin: 0;
+}
+dt {
+  color: #93a39b;
+}
+dd {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--deep);
+  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 4px 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button:focus-visible {
+  outline: 3px solid #ffd84a;
+  outline-offset: 2px;
+}
+button:hover {
+  background: #1b2426;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.aiming canvas {
+  cursor: none;
+}
