@@ -1,0 +1,79 @@
+// The ice hole. Santa and an elf sit in it, and the first to give up loses. Breathe in time to stay calm; beer between rounds.
+import * as THREE from 'three';
+import { merge, box, cyl, cone, ps1, R } from './look.js';
+import { Stop, X, V, clamp, ball, mesh, beam, arm, hold, lake, lantern, elf, pick, SKIN, FUR, LOG, DARK } from './stops.js';
+import { hut } from './sauna.js';
+export const HOLE = { rounds: 3, beat: [2.3, 2, 1.75], after: .35, perfect: .15, good: .34, nerve: [22, 15], calm: [6, 3], miss: 13, toast: 35, turbo: 20 };
+const ELF = [['Elf: This is nothing', 'Elf: I do this every morning', 'Elf: Is it supposed to sting?'], ['Elf: I can no longer feel my hat', 'Elf: My ears have gone quiet', 'Elf: Who turned off my legs?'], ['Elf: I can see my grandfather', 'Elf: He is waving', 'Elf: Tell the reindeer I tried']];
+const OFF = ['Out of rhythm. The cold noticed', 'Santa gasped. The elf smiled', 'That was a hiccup'], tone = c => ps1(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: c })), WARM = new THREE.Color('#ffffff'), BLUE = new THREE.Color('#5a8cd0'), FROST = new THREE.Color('#2f6ea8'); // skin turns properly blue: less red in it, and a cold light of its own
+const freeze = (m, k) => { m.color.copy(WARM).lerp(BLUE, k); m.emissive.copy(FROST).multiplyScalar(k); };
+function sign() { const g = new THREE.Group(), b = beam('#46d8ff'); g.add(mesh([new THREE.CylinderGeometry(5.2, 5.2, .5, 14), '#d5e6ee', [0, .3, 0]], [new THREE.CylinderGeometry(3.6, 3.6, .56, 14), '#06141c', [0, .32, 0]], ...[-1, 1].flatMap(s => [[cyl(.18, .18, 5, 5), LOG, [3.7, 2, s * .9]]]), ...[1, 2.2, 3.4].map(y => [box(.2, .25, 1.9), LOG, [3.7, y, 0]]), [box(1.6, 1.2, 1.2), '#c8891a', [-5.6, .9, 1]], [box(.4, 1.6, .4), '#ffc060', [-5.4, 1.2, -2]]), b); g.scale.setScalar(1.3); g.userData.beam = b; return g; }
+
+export class IceHole extends Stop {
+  constructor(scene, world, puffs, head, api) {
+    super(scene, world, puffs, api, { legs: [[2, .5], [5, .5]], onIce: true, reach: 30, hint: 'An ice hole, and an elf who thinks he is tough. Fly over it', ui: 'avanto', model: sign });
+    const q = k => this.ui.querySelector(k); this.line = q('.line'); this.big = q('.big'); this.main = q('.main'); this.bars = [q('.santa i'), q('.elf i')]; this.boxes = [q('.santa'), q('.elf')]; this.ring = q('.ring i'); this.target = q('.ring'); this.build(head.clone(true));
+  }
+  mark(g, x, y, u, used) { g.fillStyle = '#06090b'; g.beginPath(); g.arc(x, y, 6.4 * u, 0, 7); g.fill(); g.lineWidth = 2.2 * u; g.strokeStyle = used ? '#4a5a60' : '#46d8ff'; g.beginPath(); g.ellipse(x, y, 4.2 * u, 3.2 * u, 0, 0, 7); g.stroke(); }
+  build(head) {
+    const add = m => this.add(m); this.lake = lake(add, 3.6, 6); const h = hut(); h.userData.beam.visible = false; h.visible = true; h.scale.setScalar(.95); h.position.set(-15, 0, -17); h.rotation.y = .5; add(h);
+    add(mesh(...[-1, 1].map(s => [cyl(.13, .13, 4.4, 6), LOG, [3.6, .6, -1.7 + s * .7]]), ...[-.3, .7, 1.7, 2.5].map(y => [box(.16, .16, 1.5), LOG, [3.6, y, -1.7]]), [box(2.2, 1.1, 1.5), '#b8791c', [-5.7, .55, -.4]], [box(2.24, .3, 1.54), '#e8d9a8', [-5.7, .62, -.4]], ...[0, 1, 2, 3, 4, 5].map(i => [cyl(.15, .2, .5, 6), i % 2 ? '#5a3414' : '#6a4018', [-6.4 + (i % 3) * .7, 1.25, -.75 + (i > 2) * .7]])));
+    this.lamp = lantern(add, -4.6, 2.4); const e = this.elf = elf('#2c6a44'); e.position.set(-3.2, 0, -3.1); e.rotation.y = .6; e.scale.setScalar(1.15); add(e); this.spare = this.mug(); this.spare.position.set(.75, 1.75, .75); e.add(this.spare);
+    // Santa stands straight up in the hole with three quarters of him under water
+    const s = this.santa = new THREE.Group(); s.scale.setScalar(1.12); add(s); this.flesh = tone('#ffffff'); const sk = (...p) => new THREE.Mesh(merge(p), this.flesh); this.belly = sk([ball(1.2, 14, 10), SKIN, [0, 0, 0], [0, 0, 0], [1.05, 1.1, 1]], [ball(.08, 5, 4), '#b0583f', [0, -.1, 1.2]]); this.belly.position.set(0, 1.35, 0);
+    s.add(this.belly, sk([ball(.98), SKIN, [0, 2.25, -.05], [0, 0, 0], [1.25, .78, .85]], ...[-1, 1].flatMap(k => [[ball(.09, 5, 4), '#c0604a', [k * .44, 2.2, .76]], [cyl(.42, .34, 2, 8), SKIN, [k * .5, -.75, .05]], [box(.5, .28, .9), SKIN, [k * .52, -1.8, .25]]])), mesh(...[0, 1, 2, 3].map(i => [cyl(1.12 - i * .02, 1.1 - i * .03, .24, 12), i % 2 ? '#efe6d8' : '#c8281a', [0, .72 - i * .23, 0], [0, 0, 0], [1, 1, .95]])));
+    head.position.set(0, 2.74, 0); head.scale.setScalar(4.3); s.add(this.head = head); this.right = arm(sk, SKIN, SKIN); this.other = arm(sk, SKIN, SKIN); s.add(...this.right.parts, ...this.other.parts); s.add(this.beer = this.mug());
+    // the rival: striped bathing suit, crossed arms, and less body fat than is wise
+    const r = this.rival = new THREE.Group(); r.scale.setScalar(1.12); add(r); this.chill = tone('#ffffff'); const el = (...p) => new THREE.Mesh(merge(p), this.chill);
+    r.add(mesh(...[0, 1, 2, 3, 4, 5].map(i => [cyl(.56 + i * .012, .57 + i * .012, .26, 9), i % 2 ? '#efe6d8' : '#2c6a44', [0, 2.05 - i * .25, 0]])), el([cyl(.2, .24, .4, 7), SKIN, [0, 2.3, 0]], ...[-1, 1].map(k => [ball(.24, 7, 5), SKIN, [k * .56, 2, 0]]), ...[-1, 1].map(k => [cyl(.2, .16, 1.6, 7), SKIN, [k * .28, -.1, 0]])), this.face = new THREE.Group());
+    this.face.position.y = 2.75; this.face.add(el([ball(.55), SKIN, [0, 0, 0]], [cone(.18, .74, 4), SKIN, [-.7, .04, 0], [0, 0, 1.3]], [cone(.18, .74, 4), SKIN, [.7, .04, 0], [0, 0, -1.3]], [ball(.13, 5, 4), '#d8604a', [0, -.08, .57]]), mesh([cone(.52, 1.25, 8), '#2c6a44', [0, .92, -.06], [-.2, 0, 0]], [cyl(.55, .55, .18, 8), FUR, [0, .4, 0]], ...[-1, 1].flatMap(k => [[ball(.13, 6, 5), '#f4f0e4', [k * .2, .1, .46]], [ball(.06, 5, 4), '#0c1012', [k * .19, .1, .58]]])), this.jaw = mesh([box(.34, .16, .1), '#3a1512', [0, -.3, .47]], [box(.3, .05, .12), '#f4f0e4', [0, -.25, .48]]));
+    this.armA = arm(el, SKIN, SKIN, .62); this.armB = arm(el, SKIN, SKIN, .62); r.add(...this.armA.parts, ...this.armB.parts, this.his = this.mug());
+    // fart bubbles: born under Santa, they wobble up through the water, sit on the surface for a moment and pop
+    const skinny = ps1(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .72, depthWrite: false })), geo = merge([[new THREE.IcosahedronGeometry(1, 1), '#a9d678', [0, 0, 0]], [box(.34, .34, .1), '#ffffff', [-.42, .5, .72]]]);
+    this.pool = Array.from({ length: 46 }, () => { const m = add(new THREE.Mesh(geo, skinny)); m.visible = false; m.renderOrder = 2; return { m, on: false }; });
+  }
+  mug() { const g = new THREE.Group(); g.add(this.brew = mesh([cyl(.36, .33, .95, 8), '#e09a1c', [0, 0, 0]]), mesh([cyl(.4, .38, .3, 8), '#f6eed8', [0, .55, 0]], [ball(.2, 5, 4), '#f6eed8', [.14, .72, .1]], [cyl(.4, .37, .12, 8), '#cfd8da', [0, -.5, 0]], [box(.14, .6, .12), '#cfd8da', [-.55, 0, 0]], [box(.25, .12, .12), '#cfd8da', [-.45, .3, 0]], [box(.25, .12, .12), '#cfd8da', [-.45, -.28, 0]])); return g; }
+  enter(spot) { super.enter(spot); Object.assign(this, { round: 0, calm: 100, nerve: 100, tilt: 0, kick: 0, shock: 0, hits: 0, misses: 0, slips: 0, said: 0, rise0: 0 }); this.pool.forEach(b => { b.on = b.m.visible = false; }); this.go('ready'); this.say('The first one to get out loses'); this.show(); }
+  go(state) { this.state = state; this.s = 0; this.b = 0; this.used = state !== 'breathe'; this.first = true; }
+  get T() { return HOLE.beat[Math.min(this.round, 2)] - HOLE.after; }        // when in the breath the two circles meet
+  press() {
+    if (!this.on || this.over) return; if (this.state === 'toast') { this.go('drink'); this.api.sfx.gulp(); this.say('Cheers'); return; }
+    if (this.state !== 'breathe' || this.used || this.b < this.T * .4) return; this.used = true; const e = Math.abs(this.b - this.T);
+    if (e < HOLE.good) { const p = e < HOLE.perfect ? 0 : 1; this.hits++; this.calm = Math.min(100, this.calm + HOLE.calm[p]); this.nerve = Math.max(0, this.nerve - HOLE.nerve[p]); this.flash(p ? 'good' : 'best'); this.api.sfx.breathe(1); this.breath(9); if (this.nerve <= 0) return this.won(); const k = this.nerve < 34 ? 2 : this.nerve < 67 ? 1 : 0, L = ELF[this.round][k]; if (this.said !== L) { this.said = L; this.say(L); } }
+    else this.slip();
+  }
+  slip() { this.misses++; this.calm -= HOLE.miss; this.shock = 1; this.flash('bad'); this.api.sfx.shiver(); this.say(pick(OFF)); if (this.calm <= 0) { this.calm = 0; this.slips++; this.go('rest'); this.say('Santa has to warm up. The elf gets no points for that'); } }
+  flash(c) { this.target.className = 'ring ' + c; this.lit = .3; }
+  won() { if (this.round < HOLE.rounds - 1) { this.go('toast'); this.say(`Round ${this.round + 1} to Santa. Time for a toast`); this.api.sfx.cheer(); } else { this.over = .001; this.state = 'end'; this.say('The elf gives up'); this.api.sfx.splash(); this.api.sfx.cheer(); const at = this.room.position; for (let i = 0; i < 90; i++) this.puffs.add(at.x + 1.6 + R(-.9, .9), at.y - .2, at.z + .3 + R(-.8, .8), R(-4, 4), R(4, 12), R(-4, 4), 1, .22, .1, pick(['#9fd0e0', '#dff2f8', '#5f94a8']), 14); } }
+  breath(n) { const at = this.room.position; for (let i = 0; i < n; i++) this.puffs.add(at.x - .75, at.y + .35, at.z + 1.1, R(.7, 1.6), R(.3, .9), R(.6, 1.6), 1.3, .08, .42, '#a9b8c0'); }
+  blow(g) { let n = 5 + Math.round(g * .2); for (const b of this.pool) { if (b.on) continue; if (n-- <= 0) break; const big = g > 60 && n < 3; Object.assign(b, { on: true, wait: R(0, .25 + g * .011), r: big ? R(.5, .75) : R(.12, .2 + g * .002), a: R(-.3, 3.44), d: R(1.2, 1.75), y: -3.2, t: R(0, 6), up: big ? 3.4 : R(2.2, 3.4), rest: 0 }); } }
+  rise(dt) {
+    const at = this.room.position; for (const b of this.pool) {
+      if (!b.on) continue; if ((b.wait -= dt) > 0) continue; b.t += dt; const m = b.m, top = -.42 + b.r * .25; m.visible = true;
+      if (b.y < top) { b.y = Math.min(top, b.y + b.up * dt); b.rest = R(.15, .55); } else if ((b.rest -= dt) <= 0) { b.on = m.visible = false; this.api.sfx.pop(Math.min(1, b.r * 1.6)); for (let i = 0; i < 4 + b.r * 14; i++) this.puffs.add(at.x + m.position.x + R(-b.r, b.r), at.y + .1, at.z + m.position.z + R(-b.r, b.r), R(-.8, .8), R(.6, 2.4), R(-.8, .8), R(.6, 1.5), .1, .3 + b.r * .7, pick(['#8a9a4c', '#a3b45c', '#6d7a3c', '#cfe6b0'])); continue; }
+      const k = Math.min(1, (b.y + 3.3) / 1.4), w = Math.sin(b.t * 7) * .1, d = .5 + (b.d - .5) * k; m.position.set(-1.35 + Math.cos(b.a) * d + w, b.y, Math.sin(b.a) * d * .95 + w * .5); m.scale.set(b.r * (1 + w), b.r * (1 - w), b.r); m.rotation.y = 0;
+    }
+  }
+  show() {
+    this.big.textContent = `${Math.min(this.round + 1, HOLE.rounds)}/${HOLE.rounds}`; this.bars[0].style.width = this.calm + '%'; this.bars[1].style.width = this.nerve + '%'; this.boxes[0].classList.toggle('hot', this.calm < 35); this.boxes[1].classList.toggle('hot', this.nerve < 35);
+    const on = this.state === 'breathe' && !this.used; this.ring.style.opacity = on ? 1 : 0; this.ring.style.transform = `scale(${Math.max(.45, 2.3 - 1.3 * this.b / this.T).toFixed(3)})`; this.target.style.visibility = this.state === 'breathe' || this.lit > 0 ? 'visible' : 'hidden'; const s = this.state === 'toast' ? 'Toast (Space)' : 'Breathe (Space)'; if (this.main.textContent !== s) this.main.textContent = s;
+  }
+  tense() { return this.calm < 30; }
+  tick(dt) {
+    const t = this.t += dt; this.s += dt; if ((this.lit = (this.lit || 0) - dt) <= 0 && this.target.className !== 'ring') this.target.className = 'ring';
+    if (this.over) this.over += dt;
+    else if (this.state === 'ready') { if (this.s > 1.5) { this.go('breathe'); this.say('Breathe out when the circles meet'); } }
+    else if (this.state === 'breathe') { this.b += dt; if (this.b > this.T + HOLE.after) { if (!this.used) { if (this.first) this.say('Breathe out when the circles meet'); else this.slip(); } if (this.state === 'breathe') { this.b = 0; this.used = this.first = false; } } }
+    else if (this.state === 'drink') { if (this.s > .5 && this.s - dt <= .5) this.api.sfx.gulp(); if (this.s > 1 && this.s - dt <= 1) this.api.sfx.gulp(); if (this.s > 1.5 && this.s - dt <= 1.5) { this.blow(75); this.kick = 1; this.api.sfx.royal(); this.api.sfx.bubbles(.8); this.say('Elf: That is cheating'); } this.calm = Math.min(100, this.calm + HOLE.toast * dt / 2); if (this.s > 3.1) { this.round++; this.nerve = 100; this.go('ready'); this.say(`Round ${this.round + 1}. The breathing gets faster`); } }
+    else if (this.state === 'rest') { this.calm = Math.min(70, this.calm + 32 * dt); if (this.s > 2.2) { this.nerve = Math.min(100, this.nerve + 25); this.go('ready'); this.say('Again'); } }
+    this.kick = Math.max(0, this.kick - dt * 1.1); this.shock = Math.max(0, this.shock - dt * 1.3); this.tilt += ((this.state === 'drink' && this.s < 1.5 ? 1 : 0) - this.tilt) * Math.min(1, dt * 9); const k = this.tilt, s = this.santa, r = this.rival, cold = 1 - this.calm / 100, fear = 1 - (this.nerve + (2 - Math.min(2, this.round)) * 60) / 220, lung = this.state === 'breathe' && !this.used ? Math.min(1, this.b / this.T) : 0;
+    this.lung = (this.lung || 0) + (lung - (this.lung || 0)) * Math.min(1, dt * 8); const hand = V(-1.5 + k * 1.2, 3.1 + k * .15, 1.15 + k * .25); hold(this.right, V(-1.05, 2.35, .1), V(-1.75 + k * .5, 2.25 + k * .1, .85), hand); hold(this.other, V(1.05, 2.35, .1), V(1.3, 2.15, .95), V(.55, 2.5, 1.5)); this.beer.position.copy(hand).add(V(k * .12, .3 + k * .1, k * .1)); this.beer.rotation.set(-k * 1.1, 0, k * .25);
+    s.position.set(-1.35 + Math.sin(t * 47) * this.shock * .05, -3.15 + Math.sin(t * 1.4) * .05 + this.lung * .16 + this.kick * .25, 0); s.rotation.set(0, .12, Math.sin(t * .9) * .015 + this.kick * Math.sin(t * 26) * .03); this.belly.scale.setScalar(1 + this.lung * .12); this.head.rotation.set(0, -X + .15 + Math.sin(t * .7) * .1 + (this.over ? .5 : 0), k * .28 + this.lung * .12 + this.shock * Math.sin(t * 40) * .06); freeze(this.flesh, cold * .7);
+    // the elf shakes harder and turns bluer for every breath Santa gets right, and in the end he leaves in a hurry
+    const j = .012 + fear * .075, o = this.over, m = clamp(k, 0, 1); r.position.set(1.65 + Math.sin(t * 53) * j + (o ? Math.max(0, o - .45) * 6 : 0), -3.0 + Math.sin(t * 1.7 + 1) * .05 + (o ? Math.min(3.9, o * 9) + Math.abs(Math.sin(o * 9)) * .5 : 0), .35 + (o ? -o * 1.1 : 0)); r.rotation.set(0, o > .4 ? 1.7 : -.25, Math.sin(t * 61) * j * .6); this.face.rotation.set(Math.sin(t * 57) * j * .8, Math.sin(t * .8) * .25 * (1 - fear), 0); this.jaw.position.y = -Math.abs(Math.sin(t * 34)) * .1 * clamp(fear * 1.6, 0, 1); freeze(this.chill, clamp(fear * 1.05, 0, 1));
+    const up = o ? 1 : 0, lh = V(.32, 2.35 + m * .25 + up * 1.3, .72), rh = V(-.3, 2.2 + up * 1.5, .66); hold(this.armA, V(-.56, 2, 0), V(-.75 - up * .3, 1.75 + up * .9, .5), V(up ? -.9 : rh.x, rh.y, rh.z)); hold(this.armB, V(.56, 2, 0), V(.78 + up * .3, 1.8 + up * .9, .5), V(up ? .9 : lh.x, lh.y, lh.z)); this.his.visible = this.state === 'toast' || this.state === 'drink'; this.his.scale.setScalar(.8); this.his.position.copy(lh).add(V(.1, .15, .2)); this.his.rotation.set(-m * .9, 0, 0);
+    this.elf.rotation.z = Math.sin(t * 2) * .03; this.spare.visible = this.state !== 'drink'; this.rise(dt); const at = this.room.position; if (Math.random() < dt * (1 + fear * 14)) this.puffs.add(at.x + 1.65 + R(-.9, .9), at.y - .3, at.z + .35 + R(-.7, .9), 0, R(.5, 1.2), 0, .4, .06, .14, '#cfe6ee'); if (!o && Math.random() < dt * (1 + fear * 5)) this.puffs.add(at.x + 1.75, at.y + .5, at.z + 1, R(0, .7), R(.2, .6), R(.4, 1), .9, .06, .26, '#a9b8c0');
+    this.lamp.intensity = 38 + Math.random() * 6; this.show(); return this.over > 2.6 ? 'done' : '';
+  }
+  view(portrait) { const at = this.room.position, k = portrait ? 1.6 : 1, r = this.kick * .05, o = Math.min(1, this.over); return [at.x + .5 + Math.sin(this.t * .25) * .35 + R(-r, r), at.y + 3.9 * k + R(-r, r), at.z + 8 * k, at.x + .1 + o * .5, at.y + .25 + o * .5, at.z - .2]; }
+}
