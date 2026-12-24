@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A crude, gritty and not entirely serious flying game in Three.js.",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "vite",

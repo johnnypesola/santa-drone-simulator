@@ -4,7 +4,7 @@ A crude, gritty and not entirely serious flying game in Three.js. It is 23 Decem
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+You need [Node.js](https://nodejs.org) 26 or newer.
 
 ```sh
 npm install
